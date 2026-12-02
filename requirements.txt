@@ -1,0 +1,5 @@
+langgraph>=1.2.0,<2
+langchain-openai>=1,<2
+python-dotenv>=1.2.2,<2
+pydantic>=2.10.4,<3
+streamlit>=1.54.0,<2
