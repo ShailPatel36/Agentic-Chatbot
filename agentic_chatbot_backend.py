@@ -1,7 +1,7 @@
 from os import getenv
 from langgraph.graph import StateGraph, START, END
 from typing import TypedDict, Annotated
-from langchain_core.messages import BaseMessage, HumanMessage
+from langchain_core.messages import AIMessageChunk, BaseMessage
 from langchain_google_genai import ChatGoogleGenerativeAI
 from dotenv import load_dotenv
 from langgraph.checkpoint.memory import MemorySaver
@@ -27,11 +27,14 @@ class ChatState(TypedDict):
 
 
 def chat_node(state: ChatState):
-    #take user query from state
     messages = state['messages']
-    # send to llm
-    response = llm.invoke(messages)
-    # response store state
+    response: AIMessageChunk | None = None
+    for chunk in llm.stream(messages):
+        response = chunk if response is None else response + chunk
+
+    if response is None:
+        raise RuntimeError("Gemini returned no response chunks.")
+
     return {'messages': [response]}
 
 
