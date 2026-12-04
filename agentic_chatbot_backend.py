@@ -1,15 +1,23 @@
+from os import getenv
 from langgraph.graph import StateGraph, START, END
 from typing import TypedDict, Annotated
 from langchain_core.messages import BaseMessage, HumanMessage
-from langchain_openai import ChatOpenAI
+from langchain_google_genai import ChatGoogleGenerativeAI
 from dotenv import load_dotenv
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph.message import add_messages
 
 
-load_dotenv()
+load_dotenv(override=True)
 
-llm = ChatOpenAI(model="gpt-4o-mini")
+google_api_key = getenv("GOOGLE_API_KEY") or getenv("Gemini_API_KEY")
+if not google_api_key:
+    raise RuntimeError("Set GOOGLE_API_KEY or Gemini_API_KEY in .env.")
+
+llm = ChatGoogleGenerativeAI(
+    model="gemini-3.5-flash-lite",
+    api_key=google_api_key,
+)
 
 
 class ChatState(TypedDict):
