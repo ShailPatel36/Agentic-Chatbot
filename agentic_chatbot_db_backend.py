@@ -40,6 +40,16 @@ def chat_node(state: ChatState):
 conn = sqlite3.connect(database="chatbot.db", check_same_thread=False)
 checkpoint = SqliteSaver(conn)
 
+conn.execute(
+    """
+    CREATE TABLE IF NOT EXISTS chat_titles (
+        thread_id TEXT PRIMARY KEY,
+        title TEXT NOT NULL
+    )
+    """
+)
+conn.commit()
+
 graph = StateGraph(ChatState)
 
 # add nodes
@@ -59,3 +69,23 @@ def get_all_threads():
         all_threads.add(ckpt.config['configurable']['thread_id'])
 
     return list(all_threads)
+
+
+def get_chat_title(thread_id: str) -> str | None:
+    row = conn.execute(
+        "SELECT title FROM chat_titles WHERE thread_id = ?",
+        (thread_id,),
+    ).fetchone()
+    return row[0] if row else None
+
+
+def save_chat_title(thread_id: str, title: str) -> None:
+    conn.execute(
+        """
+        INSERT INTO chat_titles (thread_id, title)
+        VALUES (?, ?)
+        ON CONFLICT(thread_id) DO UPDATE SET title = excluded.title
+        """,
+        (thread_id, title),
+    )
+    conn.commit()

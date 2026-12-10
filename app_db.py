@@ -1,6 +1,11 @@
 from collections.abc import Iterator
 
-from agentic_chatbot_db_backend import chatbot, get_all_threads
+from agentic_chatbot_db_backend import (
+    chatbot,
+    get_all_threads,
+    get_chat_title as get_saved_chat_title,
+    save_chat_title,
+)
 from langchain_core.messages import BaseMessage, HumanMessage, AIMessage
 from langchain_core.runnables import RunnableConfig
 import streamlit as st
@@ -62,16 +67,23 @@ def format_chat_title(first_message: str) -> str:
 def get_chat_title(thread_id: str) -> str:
     title = st.session_state["chat_titles"].get(thread_id)
     if title is None or title == "New chat":
-        messages = load_conversation(thread_id)
-        first_message = next(
-            (
-                message.text
-                for message in messages
-                if isinstance(message, HumanMessage) and message.text.strip()
-            ),
-            "",
-        )
-        title = format_chat_title(first_message)
+        title = get_saved_chat_title(thread_id)
+
+        if not title:
+            messages = load_conversation(thread_id)
+            first_message = next(
+                (
+                    message.text
+                    for message in messages
+                    if isinstance(message, HumanMessage) and message.text.strip()
+                ),
+                "",
+            )
+            title = format_chat_title(first_message)
+
+            if title:
+                save_chat_title(thread_id, title)
+
         st.session_state["chat_titles"][thread_id] = title
     return title
 
@@ -224,8 +236,9 @@ user_input = st.chat_input("Type here")
 if user_input:
 
     thread_id = st.session_state["thread_id"]
-    if not st.session_state["chat_titles"].get(thread_id):
-        st.session_state["chat_titles"][thread_id] = format_chat_title(user_input)
+    title = format_chat_title(user_input)
+    st.session_state["chat_titles"][thread_id] = title
+    save_chat_title(thread_id, title)
 
     # Save the user's message in Streamlit session state
     st.session_state["message_history"].append({
