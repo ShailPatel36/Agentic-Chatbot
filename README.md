@@ -1,28 +1,63 @@
 # Agentic Chatbot
 
-Temporary setup notes for the LangGraph chatbot with Gemini streaming.
+A collection of chatbot examples built with LangGraph, LangChain, Gemini, and
+Streamlit. The examples progress from basic streaming to persistent
+conversations and tool use.
 
-## Run locally
+## Setup
 
-1. Install the project dependencies:
+From the project directory, create and activate a virtual environment and
+install dependencies:
 
-   ```powershell
-   py -m venv .venv
-   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-   ```
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
 
-2. Add your Gemini API key to a root-level `.env` file:
+Create a root-level `.env` file with your Gemini API key:
 
-   ```text
-   Gemini_API_KEY=your-api-key
-   ```
+```dotenv
+GOOGLE_API_KEY=your-gemini-api-key
+```
 
-   `GOOGLE_API_KEY` is also supported. Do not commit `.env` or share its contents.
+`Gemini_API_KEY` is also accepted. The default model is
+`gemini-3.5-flash-lite`.
 
-3. Start the Streamlit app:
+The tool-enabled app also uses Tavily for web search. Add the keys for any
+additional tools you plan to use:
 
-   ```powershell
-   .\.venv\Scripts\python.exe -m streamlit run non_stream.py
-   ```
+```dotenv
+TAVILY_API_KEY=your-tavily-api-key
+ALPHA_VANTAGE_API_KEY=your-alpha-vantage-api-key
+OPENWEATHER_API_KEY=your-openweather-api-key
+```
 
-The app streams Gemini responses in the chat. The graph uses in-memory checkpointing, so conversation state is temporary and lasts only while the app process is running.
+Keep `.env` private; never commit API keys.
+
+## Run the Streamlit apps
+
+Start the tool-enabled chatbot, with web search, calculator, stock, and weather
+tools, using:
+
+```powershell
+python -m streamlit run app_tool.py
+```
+
+Other app variants:
+
+```powershell
+python -m streamlit run app_db.py       # SQLite-backed chat and saved titles
+python -m streamlit run app_thread.py   # Threaded chat with in-memory checkpointing
+python -m streamlit run app_simple.py   # Basic streaming chat
+python -m streamlit run non_stream.py   # Basic non-streaming UI
+```
+
+The SQLite-backed apps create `chatbot.db` in the project directory. Keep this
+local database out of source control; it stores conversation data.
+
+## Other examples
+
+- `app.py` runs a streaming example in the terminal.
+- `chatbot_workflow.ipynb`, `tools_demo.ipynb`, and `Persistence.ipynb` contain
+  notebook-based examples.
