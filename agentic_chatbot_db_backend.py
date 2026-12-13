@@ -17,8 +17,7 @@ load_dotenv()
 
 ## if you want to use Gemini LLM
 llm = ChatGoogleGenerativeAI(
-    model="gemini-3.5-flash-lite",
-    temperature=0.7
+    model="gemini-3.5-flash-lite"
 )
 
 
